@@ -378,14 +378,14 @@ function frontEndHandler(request, sender, sendResponse) {
         }
         host.tabs.query({}).then(function (tabs) {
             for (i = 0; i < tabs.length; i++) {
-                if (tabs[i].url.includes(hostURL("mgmt.refont"))) {
+                if (tabs[i].url.includes(hostURL("mgmt.html"))) {
                     host.tabs.update(tabs[i].id,{active: true});
                     host.runtime.sendMessage({mgmtURL: url});
                     return;
                 }
             }
             var creating = host.tabs.create({
-                url: "mgmt.refont" + url
+                url: "mgmt.html" + url
             });
         });
     }

@@ -1013,7 +1013,7 @@ function setLocation(e){
         animation.src = "../assets/loading.gif";
         document.body.appendChild(animation);
         setTimeout(function(){
-            window.location.replace("changelog.refont#v" + browser.runtime.getManifest().version.replace(".","-"));
+            window.location.replace("changelog.html#v" + browser.runtime.getManifest().version.replace(".","-"));
         }, 275);
     }
     else{
@@ -1109,7 +1109,7 @@ function setLocation(e){
         });
     });
     document.querySelector("#viewChangelog").addEventListener("click", function(){
-        window.location.assign("mgmt.refont#/viewChangelog");
+        window.location.assign("mgmt.html#/viewChangelog");
         window.location.reload();
     });
     }

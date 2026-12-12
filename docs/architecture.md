@@ -61,7 +61,7 @@ all pages, a popup UI, and a management page.
   background via `runtime.sendMessage({open|checkList|afterLoad})`.
 - The background's response drives the "enabled" toggle and overlay UI.
 
-### `mgmt.ui.js` + `mgmt.refont` (management page)
+### `mgmt.ui.js` + `mgmt.html` (management page)
 
 - Hash-routed single page (`#/general`, `#/library`, `#/lists`, `#/viewChangelog`).
 - Library page: add/remove fonts, external-URL fonts, Google Fonts catalogue browsing, previews.

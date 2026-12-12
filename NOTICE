@@ -25,4 +25,4 @@ redistributed here as part of MPL-2.0-licensed distribution of the original pack
 - The individual PNG/GIF assets carry no embedded license metadata. They are retained under the
   assumption that the AMO MPL-2.0 declaration covers the distributed package contents as shipped.
   If you are the rights holder and object, open an issue and they will be removed or replaced.
-- `changelog.refont` content is reproduced verbatim as historical documentation.
+- `changelog.html` (recovered as `changelog.refont`) content is reproduced verbatim as historical documentation.

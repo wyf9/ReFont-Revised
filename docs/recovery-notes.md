@@ -29,7 +29,7 @@ See `docs/security-audit.md` for the security view. Full hash listings were comp
 ## Provenance of recovered files
 
 - `src/refont.js`, `src/frontend.js`, `src/finder.js`, `src/action.ui.js`, `src/mgmt.ui.js`,
-  `src/browserAction.html`, `src/mgmt.refont`, `src/changelog.refont` — recovered from the original
+  `src/browserAction.html`, `src/mgmt.html` (原 `mgmt.refont`), `src/changelog.html` (原 `changelog.refont`) — recovered from the original
   XPI, minimally modified by ReFont-Revised (modifications documented in `CHANGELOG.md`).
 - `assets/*.png`, `assets/loading.gif` — original visual assets, redistributed under the extension's
   declared MPL-2.0 license with attribution to the original ReFont developer.
