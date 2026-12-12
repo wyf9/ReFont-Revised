@@ -1,0 +1,13 @@
+{
+  "name": "refont-revised",
+  "version": "1.5.1",
+  "private": true,
+  "description": "Community-maintained revision of the ReFont Firefox extension",
+  "license": "MPL-2.0",
+  "scripts": {
+    "lint": "eslint src/ tests/",
+    "validate": "node scripts/validate-manifest.js",
+    "build": "node scripts/build-xpi.js",
+    "test": "node --test 'tests/*.test.js'"
+  }
+}
