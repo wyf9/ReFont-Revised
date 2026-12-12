@@ -1,0 +1,28 @@
+# NOTICE — attributions and third-party material
+
+## Original extension
+
+ReFont (https://addons.mozilla.org/firefox/addon/refont/) by the original AMO author
+(developer profile: https://addons.mozilla.org/firefox/user/13230872/).
+
+The original extension was distributed under the Mozilla Public License 2.0. This repository is a
+fork ("ReFont-Revised") of that work; modifications are marked in `CHANGELOG.md` and carry the
+same license. The original developer is not affiliated with this fork and does not endorse it.
+
+## Recovered code
+
+All code under `src/` originates from the original ReFont XPI (v1.4 / v1.5resigned1), except where
+modified for ReFont-Revised. No copyright statement was embedded in the original sources; none has
+been invented.
+
+## Assets
+
+`assets/*.png` and `assets/loading.gif` are the original extension's icons and UI images,
+redistributed here as part of MPL-2.0-licensed distribution of the original package.
+
+## Uncertain licensing
+
+- The individual PNG/GIF assets carry no embedded license metadata. They are retained under the
+  assumption that the AMO MPL-2.0 declaration covers the distributed package contents as shipped.
+  If you are the rights holder and object, open an issue and they will be removed or replaced.
+- `changelog.refont` content is reproduced verbatim as historical documentation.
