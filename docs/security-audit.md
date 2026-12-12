@@ -9,8 +9,10 @@ All remote endpoints contacted by the extension:
 
 | Endpoint | Purpose | Trigger |
 |---|---|---|
-| `https://www.googleapis.com/webfonts/v1/webfonts?key=...` (original) / `https://fonts.google.com/metadata/fonts` (revised) | Google Fonts catalogue listing | Management page load |
+| `https://fonts.google.com/metadata/fonts` (revised) | Public Google Fonts catalogue metadata (no key) | Management page load |
+| `https://fonts.googleapis.com/css2?family=...` (revised) | Official variant stylesheet, preserving unicode-range slices without parsing CSS | Font preview / page load with that font |
 | `https://fonts.gstatic.com/...` (via font URLs) | Font binary download | Font preview / page load with that font |
+| User-configured font URLs | Custom external font download or imported stylesheet | Font preview / page load with that font |
 | `https://addons.mozilla.org/.../reviews/` (links only) | Feedback links | Navigation only, no fetch |
 
 - **No remotely hosted code is executed.** Font URLs are loaded as CSS `@font-face` resources by
@@ -18,10 +20,12 @@ All remote endpoints contacted by the extension:
 - A remotely served font file could in principle be crafted to exploit browser font-parsing bugs;
   this is inherent to any web-font usage and not specific to this extension.
 - The original package embedded a hardcoded Google API key (`mgmt.ui.js`).
-  **Severity: Major (credential exposure / abuse potential).** The key was publicly distributed in
-  the XPI and still valid at audit time. Remediation: ReFont-Revised no longer embeds a key; the
-  catalogue endpoint was switched to the key-less public metadata endpoint. The old key should be
-  revoked by its owner.
+  The key identifies a Google Cloud project for API quota and was publicly distributed in the XPI.
+  A successful Fonts API request does not establish its API restrictions or permissions elsewhere.
+  ReFont-Revised no longer embeds or depends on the key; the owner can review its restrictions,
+  usage and quota before deciding whether rotation or revocation is needed. The catalogue uses
+  Google's key-less metadata endpoint; new font variants import the official CSS2 stylesheet.
+  Catalogue data is cached in memory only for the management page session, not persisted.
 
 ## DOM and content-script security
 
@@ -54,11 +58,18 @@ All remote endpoints contacted by the extension:
 
 ## Findings summary
 
-1. **Hardcoded API key** — Major — `mgmt.ui.js` — fixed (endpoint replaced; key holder should revoke).
-2. **Unbounded background retry loop** (`frontend.js`) — Minor (DoS-ish CPU spin on restricted
+1. **Hardcoded project API key** — `mgmt.ui.js` — dependency removed; actual restrictions and quota
+   exposure require review by the key owner, not assumptions based on the key string.
+2. **Google Fonts catalogue broke after the key removal** — Major (functional regression introduced
+   by ReFont-Revised 1.5.1, caught before any release) — `mgmt.ui.js` — fixed. The public metadata
+   endpoint returns a different schema (`familyMetadataList`, no `files`/`variants`), so the first
+   replacement rendered nothing and would have stored invalid font URLs. The metadata is now
+   validated and sorted by popularity. New variants store CSS2 import URLs with matching real
+   family, weight and style. Requests time out after 15 seconds and failures leave manual adding available.
+3. **Unbounded background retry loop** (`frontend.js`) — Minor (DoS-ish CPU spin on restricted
    pages) — fixed with capped back-off.
-3. **Rule deletion removes wrong rule** (`mgmt.ui.js` `pop()` vs `splice()`) — Major (correctness,
+4. **Rule deletion removes wrong rule** (`mgmt.ui.js` `pop()` vs `splice()`) — Major (correctness,
    user data integrity) — fixed.
-4. **Dead experimental content script on all pages** — Minor (surface area) — removed from
+5. **Dead experimental content script on all pages** — Minor (surface area) — removed from
    active manifest.
-5. No evidence of data exfiltration, remote code execution, or tracking was found.
+6. No evidence of data exfiltration, remote code execution, or tracking was found.

@@ -5,10 +5,12 @@
 | File | SHA-256 |
 |---|---|
 | `/tmp/refont/refont-1.4.xpi` | `de5a7c8f5688709605e4a39155fba38131563cf2d76ab8db204c68c2052cd603` |
-| `/tmp/refont/refont-1.5resigned1.xpi` (directory as provided) | see per-file hashes below |
+| `refont-1.5resigned1.xpi` (archive, as hashed by the maintainer on their machine) | `5d56f30df5fb61a03df917445c7c9c5a8eb56e0ff4ed919e97bc7863de915afd` |
 
-The 1.5resigned1 input was supplied as an already-extracted directory, not a zip archive,
-so no single package hash could be computed for it.
+The 1.5resigned1 input available to the recovery session was supplied as an already-extracted
+directory, not a zip archive, so its package-level hash could not be recomputed independently;
+the value above is recorded as reported by the maintainer and has not been verified against the
+extracted contents. All conclusions about 1.5resigned1 rest on the per-file comparison below.
 
 ## Version comparison
 
@@ -49,9 +51,10 @@ See `docs/security-audit.md` for the security view. Full hash listings were comp
 
 1. `finder.js` is non-functional experimental/debug code that runs on **every page** at
    `document_end` (see security audit). ReFont-Revised removes it from the manifest.
-2. `mgmt.ui.js` embeds a hardcoded Google Fonts API key (`AIzaSyACvKvkismTWoHxP1MGLzzn32EN7A5fR_4`). The key was
-   still live at audit time. ReFont-Revised replaces the endpoint with the public
-   `fonts.google.com/metadata/fonts` list, which needs no key.
+2. `mgmt.ui.js` embeds a hardcoded Google Fonts Developer API key (`AIzaSyACvKvkismTWoHxP1MGLzzn32EN7A5fR_4`).
+   The key was still live at audit time. ReFont-Revised removes it: the catalogue is read from
+   Google's key-less public metadata endpoint. New variants import the official CSS2 stylesheet
+   using their real family name, weight and style; no font file URLs are inferred or extracted.
 3. The rule-delete button used `Array.pop(position)` — pop ignores its argument, so deleting any
    rule removes the **last** rule. Fixed with `splice()`.
 4. `frontend.js` retried failed background messages every 100 ms without bound (e.g. on

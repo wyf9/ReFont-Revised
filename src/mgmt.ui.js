@@ -16,15 +16,98 @@ function restore(){
 var betaRestore = restore();
 var uiContainer;
 var currPath;
-var fonts;
+var fonts = [];
+var googleFontCatalog;
 var googleFontSort = "popularity";
-var googleFontRefine;
+var googleFontRefine = [];
 var prLocation;
 var numberOfPreviewLoaded = 0;
+function googleCssUrl(family, variant) {
+    var spec = variant.endsWith("i") ? "ital,wght@1," + variant.slice(0, -1) : "wght@" + variant;
+    return "https://fonts.googleapis.com/css2?family=" + encodeURIComponent(family) + ":" + spec + "&display=swap";
+}
+function normalizeGoogleFonts(payload) {
+    var list = payload && payload.familyMetadataList;
+    if (!Array.isArray(list)) {
+        return null;
+    }
+    var fonts = [];
+    for (var item of list) {
+        if (!item || typeof item != "object" || Array.isArray(item) || typeof item.family != "string" || !item.family.trim() || !item.fonts || typeof item.fonts != "object" || Array.isArray(item.fonts)) {
+            continue;
+        }
+        var variants = Object.keys(item.fonts).filter(function (v) {
+            return /^(?:[1-9]\d{0,2}|1000)i?$/.test(v) && item.fonts[v] && typeof item.fonts[v] == "object" && !Array.isArray(item.fonts[v]);
+        });
+        if (!variants.length) {
+            continue;
+        }
+        var categories = { "Sans Serif": "sans-serif", "Serif": "serif", "Monospace": "monospace", "Handwriting": "cursive", "Display": "fantasy", "sans-serif": "sans-serif", "serif": "serif", "monospace": "monospace", "handwriting": "cursive", "display": "fantasy" };
+        fonts.push({
+            family: item.family,
+            category: categories[item.category] || "sans-serif",
+            variants: variants,
+            popularity: Number.isFinite(item.popularity) ? item.popularity : Infinity
+        });
+    }
+    return fonts.sort(function(a, b) { return a.popularity - b.popularity || a.family.localeCompare(b.family); });
+}
+function loadFontStylesheet(url) {
+    for (var link of document.querySelectorAll('link[rel="stylesheet"]')) {
+        if (link.href == url && !link.fontLoadFailed) {
+            return;
+        }
+    }
+    var stylesheet = document.createElement("link");
+    stylesheet.rel = "stylesheet";
+    stylesheet.href = url;
+    stylesheet.onerror = function() {
+        stylesheet.fontLoadFailed = true;
+        showNotConnected("Failed to load a font stylesheet. Manual fonts can still be added.");
+    };
+    document.head.appendChild(stylesheet);
+}
+function googleFontItem(font, variant) {
+    return {
+        name: font.family + " " + variant,
+        type: "external",
+        use: [JSON.stringify(font.family), font.category],
+        location: googleCssUrl(font.family, variant),
+        weight: Number(variant.replace("i", "")),
+        fontStyle: variant.endsWith("i") ? "italic" : "normal"
+    };
+}
+function showNotConnected(message) {
+    var parent = document.querySelector(".localFont");
+    if (!parent || document.querySelector("#notConnected")) {
+        return;
+    }
+    var msg = document.createElement("div");
+    msg.id = "notConnected";
+    msg.innerText = message;
+    parent.appendChild(msg);
+}
+function filterGoogleFonts(value) {
+    for (var font of googleFontRefine) {
+        font.className = font.id.slice("googleFont-".length).toLowerCase().includes(value.toLowerCase()) ? "" : "hidden";
+    }
+}
 function showFonts(){
     var element = document.createElement("div");
     element.innerHTML = "<div class=\"localFont\"><input id=\"betaInput\" placeholder=\"Search\"><span class=\"tooltiptext\">Enter a font name or URL</span><!--<button id=\"betaInputAdd\">Add local font</button><button id=\"betaInputRemove\">Remove font</button>--></div>";
     document.querySelector("#googleFonts").appendChild(element);
+    var all = document.createElement("div");
+    all.style.paddingTop = "55px";
+    var localFont = document.createElement("p");
+    localFont.id = "localFont";
+    localFont.className = "hidden";
+    localFont.appendChild(document.createElement("a"));
+    var localCheck = document.createElement("input");
+    localCheck.id = "localFontCheck";
+    localCheck.type = "checkbox";
+    localFont.appendChild(localCheck);
+    all.appendChild(localFont);
+    document.querySelector("#googleFonts").appendChild(all);
     document.querySelector("#betaInput").addEventListener("mouseover", function(){
         document.querySelector(".tooltiptext").classList.add("active");
     });
@@ -55,15 +138,7 @@ function showFonts(){
                 else{
                     document.querySelector("#localFont").className = "hidden";
                 }
-                for(font of googleFontRefine){
-                    console.log(e.target.value.toLowerCase(),font.id.split("-")[1].toLowerCase());
-                    if(font.id.split("-")[1].toLowerCase().includes(e.target.value.toLowerCase())){
-                        font.className = "";
-                    }
-                    else{
-                        font.className = "hidden";
-                    }
-                }
+                filterGoogleFonts(e.target.value);
             }
             catch(e){
                 console.log("Not connected to Google Fonts.");
@@ -72,34 +147,7 @@ function showFonts(){
             }
         }
     });
-    var xhttp = new XMLHttpRequest;
-    xhttp.onreadystatechange = function() {
-        if(this.readyState == 4 && this.status == 0){
-            var msg = document.createElement("div");
-            msg.id = "notConnected";
-            msg.innerText = "Failed to connect to Google Fonts."
-            document.querySelector(".localFont").appendChild(msg);
-        }
-        if (this.readyState == 4 && this.status == 200) {
-            var payload = JSON.parse(this.responseText);
-            fonts = payload.items || payload;
-            for (i = 0; i < fonts.length; i++){
-                fonts[i].variants = fonts[i].variants || [];
-                fonts[i].files = fonts[i].files || { regular: "https://fonts.gstatic.com/s/" + fonts[i].family.toLowerCase().replace(/ /g, "") + "/v0/" };
-                fonts[i].category = fonts[i].category || "sans-serif";
-            }
-            var all = document.createElement("div");
-            all.style.paddingTop = "55px";
-                var element = document.createElement("p");
-                element.id = "localFont"
-                element.className = "hidden";
-                var text = document.createElement("a");
-                var checkbox = document.createElement("input");
-                checkbox.id = "localFontCheck";
-                checkbox.type = "checkbox";
-                element.appendChild(text);
-                element.appendChild(checkbox);
-            all.appendChild(element);
+    function renderFonts() {
             for(i = 0; i < fonts.length; i++){
                 var num = i + 1;
                 var element = document.createElement("p");
@@ -108,14 +156,14 @@ function showFonts(){
                     text.innerText = num + ". " + fonts[i].family + " (" + fonts[i].category + ")";
                     text.id = i;
                     text.addEventListener("mouseover", (e) => {
-                        var fontPreview = document.createElement("style");
-                        fontPreview.innerText = `@font-face{font-family: "preview${numberOfPreviewLoaded}"; src: url(${fonts[Number(e.target.id)].files.regular.replace("http://", "https://")});}`;
-                        document.body.appendChild(fontPreview);
-                        e.target.style.fontFamily = `preview${numberOfPreviewLoaded}`;
-                        numberOfPreviewLoaded++;
+                        var font = fonts[Number(e.currentTarget.id)];
+                        var variant = font.variants.includes("400") ? "400" : font.variants[0];
+                        previewGoogleFont(font, variant, e.currentTarget);
                     });
                     text.addEventListener("mouseout", (e) => {
-                        e.target.style.fontFamily = ``;
+                        e.currentTarget.style.fontFamily = "";
+                        e.currentTarget.style.fontWeight = "";
+                        e.currentTarget.style.fontStyle = "";
                     });
                 element.appendChild(text);
                     var button = document.createElement("button");
@@ -127,16 +175,14 @@ function showFonts(){
                 for(x = 0; x < fonts[i].variants.length; x++){
                     var variant = document.createElement("div");
                     variant.id = i;
+                    variant.dataset.variant = fonts[i].variants[x];
                     variant.addEventListener("mouseover", (e) => {
-                        var fontPreview = document.createElement("style");
-                        var weight = (e.target.className.includes("variant")) ? e.target.textContent : "regular";
-                        fontPreview.innerText = `@font-face{font-family: "preview${numberOfPreviewLoaded}"; src: url(${fonts[Number(e.target.id)].files[weight].replace("http://", "https://")});}`;
-                        document.body.appendChild(fontPreview);
-                        e.target.style.fontFamily = `preview${numberOfPreviewLoaded}`;
-                        numberOfPreviewLoaded++;
+                        previewGoogleFont(fonts[Number(e.currentTarget.id)], e.currentTarget.dataset.variant, e.currentTarget);
                     });
                     variant.addEventListener("mouseout", (e) => {
-                        e.target.style.fontFamily = ``;
+                        e.currentTarget.style.fontFamily = "";
+                        e.currentTarget.style.fontWeight = "";
+                        e.currentTarget.style.fontStyle = "";
                     });
                     variant.className = "variant variant-" + i + " indent";
                     var checkbox = document.createElement("input");
@@ -149,12 +195,56 @@ function showFonts(){
                 element.appendChild(variants);
                 all.appendChild(element);
             }
-            document.querySelector("#googleFonts").appendChild(all);
             googleFontRefine = document.querySelectorAll("[id^='googleFont-']");
+            filterGoogleFonts(document.querySelector("#betaInput").value);
+    }
+    if (googleFontCatalog) {
+        fonts = googleFontCatalog;
+        renderFonts();
+        return;
+    }
+    var xhttp = new XMLHttpRequest;
+    xhttp.onreadystatechange = function() {
+        if (this.readyState != 4) {
+            return;
+        }
+        if (this.status != 200) {
+            showNotConnected("Failed to connect to Google Fonts (HTTP " + this.status + "). Manual fonts can still be added.");
+            return;
+        }
+        try {
+            var catalog = normalizeGoogleFonts(JSON.parse(this.responseText.replace(/^\)\]\}'\s*/, "")));
+            if (!catalog || !catalog.length) {
+                throw new Error("Invalid catalogue");
+            }
+            fonts = catalog;
+            googleFontCatalog = catalog;
+        }
+        catch (e) {
+            showNotConnected("Google Fonts returned an unexpected response. Manual fonts can still be added.");
+            return;
+        }
+        if (all.isConnected) {
+            renderFonts();
         }
     };
-    xhttp.open("GET", "https://fonts.google.com/metadata/fonts", true);
-    xhttp.send(); 
+    xhttp.onerror = function() { showNotConnected("Failed to connect to Google Fonts. Manual fonts can still be added."); };
+    xhttp.ontimeout = function() { showNotConnected("Google Fonts request timed out. Manual fonts can still be added."); };
+    xhttp.onabort = function() { showNotConnected("Google Fonts request was cancelled. Manual fonts can still be added."); };
+    try {
+        xhttp.open("GET", "https://fonts.google.com/metadata/fonts", true);
+        xhttp.timeout = 15000;
+        xhttp.send();
+    }
+    catch (e) {
+        showNotConnected("Failed to connect to Google Fonts. Manual fonts can still be added.");
+    }
+}
+function previewGoogleFont(font, variant, element) {
+    loadFontStylesheet(googleCssUrl(font.family, variant));
+    element.style.fontFamily = JSON.stringify(font.family) + ", " + font.category;
+    element.style.fontWeight = variant.replace("i", "");
+    element.style.fontStyle = variant.endsWith("i") ? "italic" : "normal";
 }
 function expandVariants(e){
     e.target.innerText = "-";
@@ -176,12 +266,7 @@ function addFont(e){
     var fontObject = fonts[e.target.id.split("-")[1]];
     host.storage.local.get(["library"]).then(function(e){
         var list = e.library.fonts;
-        var newItem = {
-            name: fontObject.family,
-            type: "external",
-            use: ["'" + fontObject.family + "'", fontObject.category, "sans-serif"],
-            fontLocation: fontObject.files.regular.replace("http://", "https://")
-        }
+        var newItem = googleFontItem(fontObject, fontObject.variants[0]);
         list.push(newItem);
         host.storage.local.set({
             library: {fonts: list}
@@ -208,7 +293,7 @@ function setLocation(e){
     currPath.splice(0,1)
     //temp
     if(currPath[0] == "library"){
-        
+
         document.title = "Library";
         for(child of document.querySelector("#menu").children){
             if(child.innerText == "Library"){
@@ -235,7 +320,12 @@ function setLocation(e){
                         var name = document.createElement("a");
                         name.innerText = t + ". " + libraryIn[i].name;
                         name.style.fontFamily = libraryIn[i].use;
-                        if(libraryIn[i].type == "external") {
+                        name.style.fontWeight = libraryIn[i].weight || "normal";
+                        name.style.fontStyle = libraryIn[i].fontStyle || "normal";
+                        if(libraryIn[i].location) {
+                            loadFontStylesheet(libraryIn[i].location);
+                        }
+                        if(libraryIn[i].type == "external" && libraryIn[i].fontLocation) {
                             var fontPreview = document.createElement("style");
                             fontPreview.innerText = `@font-face{font-family: "preview${numberOfPreviewLoaded}"; src: url(${libraryIn[i].fontLocation.replace("http://", "https://")});}`;
                             document.body.appendChild(fontPreview);
@@ -264,6 +354,13 @@ function setLocation(e){
                             editForm.appendChild(document.createTextNode("Weight: "));
                                 var weightSelect = document.createElement("select");
                                 weightSelect.id = "editWeightSelect";
+                                if(Number.isFinite(Number(font.weight)) && Number(font.weight) >= 1 && Number(font.weight) <= 1000){
+                                    var currentWeight = document.createElement("option");
+                                    currentWeight.innerText = font.weight;
+                                    currentWeight.value = font.weight;
+                                    currentWeight.selected = true;
+                                    weightSelect.appendChild(currentWeight);
+                                }
                                 var lighter = document.createElement("option");
                                 lighter.innerText = "Lighter";
                                 lighter.value = "lighter";
@@ -384,7 +481,7 @@ function setLocation(e){
                                     }
                                     catch(e){
                                         window.alert("Failed to import: " + e.message);
-                                        return;                                    
+                                        return;
                                     }
                                     try{
                                         if(library[0].type != "disabled"){
@@ -403,7 +500,7 @@ function setLocation(e){
                                                 window.alert("Failed to import: Invalid library.");
                                                 return;
                                             }
-                                            if(font.type == "external" && !font.fontLocation){
+                                            if(font.type == "external" && !font.fontLocation && !font.location){
                                                 console.log("er")
                                                 window.alert("Failed to import: Invalid library.");
                                                 return;
@@ -496,14 +593,8 @@ function setLocation(e){
                     for(font of librarySelected){
                         var fontNumber = font.id.split("-")[1];
                         var variantNumber = font.id.split("-")[2];
-                        var fontName = fonts[fontNumber].family;
                         var variantName = fonts[fontNumber].variants[variantNumber];
-                        var newItem = {
-                            name: fontName + " " + variantName,
-                            type: "external",
-                            use: ["'" + fontName + variantName + "'", fonts[fontNumber].category],
-                            fontLocation: fonts[fontNumber].files[variantName].replace("http://","https://")
-                        }
+                        var newItem = googleFontItem(fonts[fontNumber], variantName);
                         list.push(newItem);
                     }
                     if(document.querySelector("#betaInput").value != "" && !document.querySelector("#betaInput").value.includes(",") && document.querySelector("#localFontCheck").checked == true){
@@ -571,7 +662,7 @@ function setLocation(e){
                         library: {fonts: list},
                         lists: {fontlist: check, whitelist: Whitelist}
                     });
-                    
+
                     window.location.reload();
                 });
                 /*host.storage.local.get(["library"]).then(function(e){
@@ -714,7 +805,7 @@ function setLocation(e){
                                 }
                                 catch(e){
                                     window.alert("Failed to import: " + e.message);
-                                    return;                                    
+                                    return;
                                 }
                                 try{
                                     if(fontlist[0].type != "global"){
@@ -757,7 +848,7 @@ function setLocation(e){
                                         console.log("%c [Settings] Conflicting rules caused an item to be reset.",'background: grey; color: black');
                                     }
                                 }
-                                
+
                                 if(conflicts == 1){
                                     window.alert("1 conflict with the library had to be resolved in order to import these rules.");
                                 }
@@ -899,7 +990,7 @@ function setLocation(e){
                 table.appendChild(globalRow);
                 return globalRow;
             }
-            
+
 
             function getRow(position){
                 var rule = lists[position];
@@ -964,7 +1055,7 @@ function setLocation(e){
                             lists[position].font = document.querySelector(`#${ruleClass}-font`).value;
                             lists[position].resource = `${(document.querySelector(`#${ruleClass}-type`).value == "url") ? "//" : ""}${document.querySelector(`#${ruleClass}-resource`).value.replace("http://","").replace("https://","")}`;
                             lists[position].type = document.querySelector(`#${ruleClass}-type`).value;
-                            
+
                             browser.storage.local.set({
                                 systemSettings: {
                                   enabled: true
@@ -1024,7 +1115,7 @@ function setLocation(e){
                 child.style.borderRadius = "100%";
             }
         }
-        
+
         var element = document.createElement("h2");
         element.className = "sectcontainer";
         element.innerText = "Extension Management";
@@ -1089,7 +1180,7 @@ function setLocation(e){
                         }
                         catch(e){
                             window.alert("Failed to import: " + e.message);
-                            return;                                    
+                            return;
                         }
                         browser.storage.local.set({
                             library: library,
@@ -1121,7 +1212,7 @@ function setLocation(e){
 function resize(){
     try{
     //feedback
-        
+
         if(window.innerWidth < 325){
             document.querySelector(".feedback").style.display = "none";
         }
@@ -1239,7 +1330,7 @@ function resize(){
             document.querySelector("#googleFonts").style.height = "50%";
             document.querySelector("#googleFonts").style.marginTop = "50px";
         }
-        else{            
+        else{
             document.querySelector("#installedFonts").style.position = "";
             document.querySelector("#installedFonts").style.height = "";
             document.querySelector("#installedFonts").style.marginTop = "";

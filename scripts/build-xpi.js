@@ -9,7 +9,6 @@ const dist = path.join(root, "dist");
 const out = path.join(dist, "refont-revised.xpi");
 
 fs.mkdirSync(dist, { recursive: true });
-fs.rmSync(out, { force: true });
 
 const include = [
   "manifest.json",
@@ -20,10 +19,28 @@ const include = [
 ];
 
 const tmp = fs.mkdtempSync("/tmp/opencode/xpi-");
-for (const f of include) {
-  fs.copyFileSync(path.join(root, f), path.join(tmp, path.basename(f)));
+try {
+  for (const f of include) {
+    const destination = path.join(tmp, f);
+    fs.mkdirSync(path.dirname(destination), { recursive: true });
+    fs.copyFileSync(path.join(root, f), destination);
+  }
+  const archive = path.join(tmp, "refont-revised.xpi");
+  execFileSync("zip", ["-q", "-X", archive, ...include], { cwd: tmp });
+  const extracted = path.join(tmp, "verified");
+  execFileSync("unzip", ["-q", archive, "-d", extracted]);
+  const entries = execFileSync("unzip", ["-Z1", archive], { encoding: "utf8" }).trim().split("\n");
+  if (JSON.stringify(entries.slice().sort()) !== JSON.stringify(include.slice().sort())) {
+    throw new Error("XPI contents do not match the build allowlist");
+  }
+  for (const f of include) {
+    if (!fs.readFileSync(path.join(root, f)).equals(fs.readFileSync(path.join(extracted, f)))) {
+      throw new Error(`XPI verification failed: ${f}`);
+    }
+  }
+  fs.copyFileSync(archive, out);
+} finally {
+  fs.rmSync(tmp, { recursive: true, force: true });
 }
-execFileSync("zip", ["-q", "-r", "-X", out, "."], { cwd: tmp });
-fs.rmSync(tmp, { recursive: true, force: true });
 
 console.log("built", out, include.length, "files");

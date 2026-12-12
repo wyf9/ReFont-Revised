@@ -1,0 +1,298 @@
+{
+ "familyMetadataList": [
+  {
+   "family": "Bebas Neue",
+   "displayName": null,
+   "category": "Sans Serif",
+   "stroke": "Sans Serif",
+   "classifications": [
+    "Display"
+   ],
+   "size": 61400,
+   "subsets": [
+    "menu",
+    "latin",
+    "latin-ext"
+   ],
+   "fonts": {
+    "400": {
+     "thickness": null,
+     "slant": null,
+     "width": null,
+     "lineHeight": 1.2
+    }
+   },
+   "axes": [],
+   "designers": [
+    "Ryoichi Tsunekawa"
+   ],
+   "lastModified": "2025-09-16",
+   "dateAdded": "2019-10-16",
+   "popularity": 44,
+   "trending": 1005,
+   "defaultSort": 45,
+   "androidFragment": null,
+   "isNoto": false,
+   "colorCapabilities": [],
+   "primaryScript": "",
+   "primaryLanguage": "",
+   "isOpenSource": true,
+   "isBrandFont": false,
+   "languages": []
+  },
+  {
+   "family": "Lora",
+   "displayName": null,
+   "category": "Serif",
+   "stroke": "Serif",
+   "classifications": [],
+   "size": 216714,
+   "subsets": [
+    "menu",
+    "cyrillic",
+    "cyrillic-ext",
+    "latin",
+    "latin-ext",
+    "math",
+    "symbols",
+    "vietnamese"
+   ],
+   "fonts": {
+    "400": {
+     "thickness": 4,
+     "slant": 1,
+     "width": 7,
+     "lineHeight": 1.28
+    },
+    "400i": {
+     "thickness": 4,
+     "slant": 2,
+     "width": 7,
+     "lineHeight": 1.28
+    },
+    "500": {
+     "thickness": null,
+     "slant": null,
+     "width": null,
+     "lineHeight": 1.28
+    },
+    "500i": {
+     "thickness": null,
+     "slant": null,
+     "width": null,
+     "lineHeight": 1.28
+    },
+    "600": {
+     "thickness": null,
+     "slant": null,
+     "width": null,
+     "lineHeight": 1.28
+    },
+    "600i": {
+     "thickness": null,
+     "slant": null,
+     "width": null,
+     "lineHeight": 1.28
+    },
+    "700": {
+     "thickness": 6,
+     "slant": 1,
+     "width": 7,
+     "lineHeight": 1.28
+    },
+    "700i": {
+     "thickness": 6,
+     "slant": 3,
+     "width": 7,
+     "lineHeight": 1.28
+    }
+   },
+   "axes": [
+    {
+     "tag": "wght",
+     "min": 400.0,
+     "max": 700.0,
+     "defaultValue": 400.0
+    }
+   ],
+   "designers": [
+    "Cyreal"
+   ],
+   "lastModified": "2025-09-11",
+   "dateAdded": "2011-07-06",
+   "popularity": 41,
+   "trending": 1293,
+   "defaultSort": 42,
+   "androidFragment": null,
+   "isNoto": false,
+   "colorCapabilities": [],
+   "primaryScript": "",
+   "primaryLanguage": "",
+   "isOpenSource": true,
+   "isBrandFont": false,
+   "languages": []
+  },
+  {
+   "family": "Roboto",
+   "displayName": null,
+   "category": "Sans Serif",
+   "stroke": "Sans Serif",
+   "classifications": [],
+   "size": 509764,
+   "subsets": [
+    "menu",
+    "cyrillic",
+    "cyrillic-ext",
+    "greek",
+    "greek-ext",
+    "latin",
+    "latin-ext",
+    "math",
+    "symbols",
+    "vietnamese"
+   ],
+   "fonts": {
+    "100": {
+     "thickness": 2,
+     "slant": 1,
+     "width": 7,
+     "lineHeight": 1.171875
+    },
+    "100i": {
+     "thickness": 2,
+     "slant": 4,
+     "width": 7,
+     "lineHeight": 1.171875
+    },
+    "200": {
+     "thickness": null,
+     "slant": null,
+     "width": null,
+     "lineHeight": 1.171875
+    },
+    "200i": {
+     "thickness": null,
+     "slant": null,
+     "width": null,
+     "lineHeight": 1.171875
+    },
+    "300": {
+     "thickness": 4,
+     "slant": 1,
+     "width": 7,
+     "lineHeight": 1.171875
+    },
+    "300i": {
+     "thickness": 4,
+     "slant": 4,
+     "width": 7,
+     "lineHeight": 1.171875
+    },
+    "400": {
+     "thickness": 5,
+     "slant": 1,
+     "width": 7,
+     "lineHeight": 1.171875
+    },
+    "400i": {
+     "thickness": 5,
+     "slant": 4,
+     "width": 7,
+     "lineHeight": 1.171875
+    },
+    "500": {
+     "thickness": 6,
+     "slant": 1,
+     "width": 7,
+     "lineHeight": 1.171875
+    },
+    "500i": {
+     "thickness": 6,
+     "slant": 4,
+     "width": 7,
+     "lineHeight": 1.171875
+    },
+    "600": {
+     "thickness": null,
+     "slant": null,
+     "width": null,
+     "lineHeight": 1.171875
+    },
+    "600i": {
+     "thickness": null,
+     "slant": null,
+     "width": null,
+     "lineHeight": 1.171875
+    },
+    "700": {
+     "thickness": 6,
+     "slant": 1,
+     "width": 7,
+     "lineHeight": 1.171875
+    },
+    "700i": {
+     "thickness": 6,
+     "slant": 4,
+     "width": 7,
+     "lineHeight": 1.171875
+    },
+    "800": {
+     "thickness": null,
+     "slant": null,
+     "width": null,
+     "lineHeight": 1.171875
+    },
+    "800i": {
+     "thickness": null,
+     "slant": null,
+     "width": null,
+     "lineHeight": 1.171875
+    },
+    "900": {
+     "thickness": 7,
+     "slant": 1,
+     "width": 7,
+     "lineHeight": 1.171875
+    },
+    "900i": {
+     "thickness": 7,
+     "slant": 4,
+     "width": 7,
+     "lineHeight": 1.171875
+    }
+   },
+   "axes": [
+    {
+     "tag": "wdth",
+     "min": 75.0,
+     "max": 100.0,
+     "defaultValue": 100.0
+    },
+    {
+     "tag": "wght",
+     "min": 100.0,
+     "max": 900.0,
+     "defaultValue": 400.0
+    }
+   ],
+   "designers": [
+    "Christian Robertson",
+    "ParaType",
+    "Font Bureau"
+   ],
+   "lastModified": "2026-02-19",
+   "dateAdded": "2013-01-08",
+   "popularity": 2,
+   "trending": 1483,
+   "defaultSort": 1,
+   "androidFragment": null,
+   "isNoto": false,
+   "colorCapabilities": [],
+   "primaryScript": "",
+   "primaryLanguage": "",
+   "isOpenSource": true,
+   "isBrandFont": false,
+   "languages": []
+  }
+ ]
+}

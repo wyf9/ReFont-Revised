@@ -56,8 +56,9 @@ Firefox (Manifest V2). Declared minimum: Gecko 115 (untested in this environment
 - `<all_urls>`: needed to inject CSS into arbitrary sites (the extension's core function).
 - `storage`: persists your font rules and library locally, on your device.
 - `tabs`: reads the active tab's URL to resolve per-site rules; opens the management page.
-- No browsing data is collected or transmitted. Network access is limited to font downloads
-  (fonts.gstatic.com) and the Google Fonts catalogue listing.
+- The extension does not implement browsing-data collection. Font browsing and use can contact
+  Google's catalogue, stylesheet and font servers, as well as user-configured external font URLs.
+  These requests expose normal network metadata to their respective servers.
 - Original privacy policy: https://addons.mozilla.org/firefox/addon/refont/privacy/
 
 ## License

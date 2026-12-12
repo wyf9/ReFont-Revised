@@ -65,7 +65,7 @@ var match = function (e, preprocessor) {
             }
             value.url.position = i;
         }
-        if (font.type == "url" && font.font == "_inheritGlobalFont") {
+        if (font.type == "url" && font.resource == url && font.font == "_inheritGlobalFont") {
             value.url.ref = global[0];
             value.url.font = "_inheritGlobalFont";
             value.url.weight = global[2];
@@ -263,7 +263,13 @@ function frontEndHandler(request, sender, sendResponse) {
         console.log("");
         console.log("%c[System] Preparing Data for: '" + sender.url + "'", 'color: lightblue');
         var sendFont = match(sender.url, true);
-        if (request.last[0] == sendFont.f[0] && request.last[1] == sendFont.w && system.enabled == true) {
+        var fontStyle = null;
+        for (var font of library.fonts) {
+            if (font.use == sendFont.f && (font.fontStyle == "italic" || font.fontStyle == "normal")) {
+                fontStyle = font.fontStyle;
+            }
+        }
+        if (request.last[0] == sendFont.f[0] && request.last[1] == sendFont.w && (request.last[2] || null) == fontStyle && system.enabled == true) {
             console.log("%c[System] Not modified - " + sender.url, 'color: red');
             return;
         }
@@ -285,6 +291,9 @@ function frontEndHandler(request, sender, sendResponse) {
         if (sendFont.w != "normal") {
             fontCode += "*{font-weight: " + sendFont.w + " !important;}"
         }
+        if (fontStyle) {
+            fontCode += "*{font-style: " + fontStyle + " !important;}";
+        }
         console.log("%c[System] Exec " + fontCode, 'background: black; color: blue');
         if (system.enabled == true) {
             host.tabs.insertCSS(
@@ -297,7 +306,7 @@ function frontEndHandler(request, sender, sendResponse) {
             );
             sendResponse({
                 exec: fontCode,
-                last: [sendFont.f[0], sendFont.w]
+                last: [sendFont.f[0], sendFont.w, fontStyle]
             });
             console.log("%c[System] Modified - " + sender.url, 'color: green;');
         }
