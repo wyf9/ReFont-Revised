@@ -385,16 +385,17 @@ function frontEndHandler(request, sender, sendResponse) {
                 url = "#/viewChangelog"
                 break;
         }
+        const managementPage = hostURL(host.runtime.getManifest().options_ui.page.split("#")[0]);
         host.tabs.query({}).then(function (tabs) {
-            for (i = 0; i < tabs.length; i++) {
-                if (tabs[i].url.includes(hostURL("mgmt.html"))) {
+            for (let i = 0; i < tabs.length; i++) {
+                if (tabs[i].url && tabs[i].url.split("#")[0] === managementPage) {
                     host.tabs.update(tabs[i].id,{active: true});
                     host.runtime.sendMessage({mgmtURL: url});
                     return;
                 }
             }
-            var creating = host.tabs.create({
-                url: "mgmt.html" + url
+            host.tabs.create({
+                url: managementPage + url
             });
         });
     }
@@ -439,8 +440,8 @@ function frontEnd(tabs) {
             console.warn("%c [System] Enabled ", "color: green; background: black;");
             browser.browserAction.setIcon({
                 path: {
-                    128: "../assets/Pict128.png",
-                    64: "../assets/Pict64.png"
+                    128: "/assets/Pict128.png",
+                    64: "/assets/Pict64.png"
                 }
             });
             break;
@@ -448,8 +449,8 @@ function frontEnd(tabs) {
             console.warn("%c [System] Disabled ", "color: red; background: black;");
             browser.browserAction.setIcon({
                 path: {
-                    128: "../assets/Pict128d.png",
-                    64: "../assets/Pict64d.png"
+                    128: "/assets/Pict128d.png",
+                    64: "/assets/Pict64d.png"
                 }
             });
             break;

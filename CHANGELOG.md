@@ -11,6 +11,8 @@ v1.5resigned1 (code-identical to v1.4); earlier history is in the original proje
 - Source tree restructured (`src/`, `assets/`, `docs/`); manifest paths updated accordingly.
 
 ### Fixed
+- Resolve popup images from `assets/` and open or reuse the settings page at the manifest's
+  `src/mgmt.html` path for both Settings and Add More Fonts.
 - `refont.js`: URL rules using `_inheritGlobalFont` now require an exact resource match, so
   unrelated URL rules cannot override site rules.
 - `mgmt.ui.js`: a failed font stylesheet can be retried on the next preview; pending and
