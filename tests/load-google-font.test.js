@@ -147,7 +147,7 @@ for (const field of ["location", "fontLocation"]) {
     app.document.querySelector("#importLibrary").click();
     const input = app.document.clicked;
     input.files = [{ type: "application/json", content: JSON.stringify([app.state.library.fonts[0], item]) }];
-    input.dispatchEvent({ type: "input" });
+    input.dispatchEvent({ type: "change" });
     await Promise.resolve();
     assert.equal(app.alerts.length, 0);
     const imported = app.state.library.fonts.find(font => font.name === "Imported");

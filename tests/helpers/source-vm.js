@@ -24,6 +24,14 @@ class Element {
     this.children.push(child);
     return child;
   }
+  removeChild(child) {
+    child.parentNode = null;
+    this.children = this.children.filter(item => item !== child);
+    return child;
+  }
+  get lastChild() {
+    return this.children[this.children.length - 1] || null;
+  }
   remove() {
     if (this.parentNode) this.parentNode.children = this.parentNode.children.filter(child => child !== this);
     this.parentNode = null;

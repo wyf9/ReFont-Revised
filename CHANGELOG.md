@@ -11,6 +11,25 @@ v1.5resigned1 (code-identical to v1.4); earlier history is in the original proje
 - Source tree restructured (`src/`, `assets/`, `docs/`); manifest paths updated accordingly.
 
 ### Fixed
+- Popup sometimes stuck on "Loading": the background did not initialise `library`/`fontlist`
+  until a storage change event, and `system.enabled` was never restored from storage, so the popup
+  raced against unready state and a closed extension could still restyle pages. The background now
+  loads its state directly at startup, guards message handlers, and the popup waits for readiness.
+- Adding a font no longer reloads the whole Library page (which dropped the search term, scroll
+  position and ticked variants). Adding, removing, editing and importing fonts/rules refresh in
+  place; empty selections give feedback instead of silently resetting.
+- Rules/weights saves and font edits no longer force `systemSettings.enabled` back to `true`,
+  so turning the extension off is respected.
+- Export Rules, Export Library and Backup now download a file instead of navigating the settings
+  tab to a blob page.
+- Library/rules import validation fixed (`!font.name == undefined` bug), accepts empty fonts and
+  validates `resource`; backup restore validates structure before writing.
+- Font delete rewritten to remove exactly the selected entries (previously could throw or delete
+  the wrong fonts/rules); edit form resets between fonts and rejects empty names.
+- Restore/Refresh buttons no longer accumulate duplicate listeners across page switches; the popup
+  no longer duplicates font options or spams the error channel.
+- Settings page shows an error/retry message if it fails to load or stalls, instead of an endless
+  "Loading" image.
 - Resolve popup images from `assets/` and open or reuse the settings page at the manifest's
   `src/mgmt.html` path for both Settings and Add More Fonts.
 - `refont.js`: URL rules using `_inheritGlobalFont` now require an exact resource match, so

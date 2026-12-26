@@ -20,6 +20,9 @@ function error(error) {
 var fontlist = [];
 var library;
 function globalFont() {
+    if (!library || !Array.isArray(library.fonts) || !fontlist || !fontlist[0]) {
+        return [null, null, "normal"];
+    }
     for (i in library.fonts) {
         if (library.fonts[i].name == fontlist[0].font) {
             var weight = "normal";
@@ -27,8 +30,13 @@ function globalFont() {
             return [library.fonts[i].use, library.fonts[i].name, weight];
         }
     }
+    return [null, null, "normal"];
 }
 var match = function (e, preprocessor) {
+    if (typeof e != "string" || !library || !Array.isArray(library.fonts) || !Array.isArray(fontlist)) {
+        var empty = { global: { ref: null, font: null, weight: "normal", position: 0 }, url: { font: null, ref: null, weight: "normal", position: null }, site: { font: null, ref: null, weight: "normal", position: null } };
+        return preprocessor == true ? { f: [null], w: "normal" } : empty;
+    }
     var url = e.split(":").splice(1)[0].split("?")[0];
     var global = globalFont();
     var value = {
@@ -260,6 +268,10 @@ function restoreDefaults(e) {
 }
 function frontEndHandler(request, sender, sendResponse) {
     if (request.reFont) {
+        if (!library || !Array.isArray(library.fonts)) {
+            sendResponse({ last: [false] });
+            return;
+        }
         console.log("");
         console.log("%c[System] Preparing Data for: '" + sender.url + "'", 'color: lightblue');
         var sendFont = match(sender.url, true);
@@ -275,7 +287,8 @@ function frontEndHandler(request, sender, sendResponse) {
         }
         var fontCode = "";
         var externalFont = null;
-        for (i = 0; i < library.fonts.length; i++) {
+        var hasFont = Array.isArray(sendFont.f) && sendFont.f[0];
+        for (i = 0; hasFont && i < library.fonts.length; i++) {
             if (library.fonts[i].use == sendFont.f && library.fonts[i].location) {
                 console.log("%c[System] Matched Font for '" + sendFont.f[0] + "' to '" + library.fonts[i].location + "'", 'color: lightblue');
                 externalFont = library.fonts[i].location;
@@ -287,12 +300,14 @@ function frontEndHandler(request, sender, sendResponse) {
                 fontCode += "@font-face{font-family: " + library.fonts[i].use[0] + ";src: url(" + externalFont + ");}";
             }
         }
-        fontCode += "*{font-family: " + sendFont.f + ", fontAwesome !important;}";
-        if (sendFont.w != "normal") {
-            fontCode += "*{font-weight: " + sendFont.w + " !important;}"
-        }
-        if (fontStyle) {
-            fontCode += "*{font-style: " + fontStyle + " !important;}";
+        if (hasFont) {
+            fontCode += "*{font-family: " + sendFont.f + ", fontAwesome !important;}";
+            if (sendFont.w != "normal") {
+                fontCode += "*{font-weight: " + sendFont.w + " !important;}"
+            }
+            if (fontStyle) {
+                fontCode += "*{font-style: " + fontStyle + " !important;}";
+            }
         }
         console.log("%c[System] Exec " + fontCode, 'background: black; color: blue');
         if (system.enabled == true) {
@@ -335,11 +350,18 @@ function frontEndHandler(request, sender, sendResponse) {
         })
         x.then(function (tabs) {
             console.log("%c[System] Preparing Data for Browser Action.", 'color: white; background: black');
+            if (!tabs || !tabs[0] || !tabs[0].url) {
+                sendResponse(null);
+                return;
+            }
             browserActionLastMessage = tabs[0].url;
             var f = match(tabs[0].url);
-            host.runtime.sendMessage({ font: f, curr: tabs[0].url })
+            host.runtime.sendMessage({ font: f, curr: tabs[0].url }).catch(function () {});
+            sendResponse(null);
+        }).catch(function () {
+            sendResponse(null);
         });
-        sendResponse(null);
+        return true;
     }
     if (request.message) {
         if (request.messageType == "reFonted") {
@@ -458,7 +480,7 @@ function frontEnd(tabs) {
 
 }
 function sysInfo(e) {
-    if (e.lists) {
+    if (e.lists || e.library) {
         getLists(e);
     }
     if (e.systemSettings) {
@@ -502,16 +524,17 @@ function sysInfo(e) {
     }
 }
 var dataExistanceQuery = host.storage.local.get([
-    "lists", "systemSettings"
+    "lists", "library", "systemSettings"
 ]);
 dataExistanceQuery.then(function (value) {
     host.storage.onChanged.addListener(sysInfo);
     host.runtime.onMessage.addListener(frontEndHandler);
-    if (value.lists == undefined) {
+    system = value.systemSettings || { enabled: true };
+    if (value.lists == undefined || value.library == undefined) {
         restoreDefaults();
     }
     else {
-        restoreLast(value);
+        assignLists(value);
         console.log("%c[System] Restored settings from previous session.", 'color: white; background: black');
     }
 }, function (error) { console.exception(`${error}`) });

@@ -14,17 +14,55 @@ var library;
 var updates = false;
 var isSettingsChange = false;
 var currVersion;
+var pendingFont;
+function whenReady(callback) {
+  if (library && lists) {
+    callback();
+  }
+  else {
+    document.addEventListener("refontReady", function () {
+      callback();
+    }, { once: true });
+  }
+}
+function showPopupError(message) {
+  if (!document.querySelector("#alt") || document.body.classList.contains("alt")) {
+    return;
+  }
+  var heading = document.createElement("h3");
+  heading.innerText = message;
+  document.querySelector("#reFontOverlay").style.display = "none";
+  document.body.classList.add("alt");
+  var form = document.querySelector("#browserAction");
+  if (form) {
+    form.outerHTML = "";
+  }
+  document.querySelector("#alt").appendChild(heading);
+}
 if (window.location.hash != "#reload") {
   var x = document.createElement("style");
   x.innerText = "@keyframes fade {from{opacity: 0;transform: scale(0.95);}@keyframes trans{from{opacity: 0;}}";
   document.head.appendChild(x);
 }
 function error(log) {
-  var data = host.runtime.sendMessage({
-    messageType: "err",
-    message: log
-  });
-  data.then(null, error);
+  if (error.pending) {
+    return;
+  }
+  error.pending = true;
+  setTimeout(function () {
+    error.pending = false;
+    if (error.count === undefined) {
+      error.count = 0;
+    }
+    if (error.count++ > 5) {
+      return;
+    }
+    var data = host.runtime.sendMessage({
+      messageType: "err",
+      message: log
+    });
+    data.then(null, error);
+  }, 500);
 }
 function openMgmt(e) {
   var opening;
@@ -125,9 +163,6 @@ function save(e) {
     return;
   }
   host.storage.local.set({
-    systemSettings: {
-      enabled: true
-    },
     lists: {
       fontlist: lists.fontlist
     }
@@ -191,6 +226,17 @@ function optionsToggle(e) {
   }
 }
 function forTheSite(message, sender, sendResponse) {
+  if (message.font) {
+    pendingFont = message;
+    whenReady(function () {
+      renderFontMessage(pendingFont);
+      pendingFont = null;
+    });
+    if (sendResponse) {
+      sendResponse(null);
+    }
+    return;
+  }
   if (message.reloadBrowserAction) {
     sendResponse(true);
     if (isSettingsChange == false) {
@@ -207,6 +253,8 @@ function forTheSite(message, sender, sendResponse) {
   if (message.tabChange) {
     window.location.reload();
   }
+}
+function renderFontMessage(message) {
   if (message.font) {
     console.log("%c[Front End] Recieved data for browser action", 'background: white; color: purple');
     var fls = message.font;
@@ -235,12 +283,18 @@ function forTheSite(message, sender, sendResponse) {
         }
       });
     }, error);
-    document.querySelector("#lessOptionsToggle").addEventListener("click", function(e){
-      document.body.classList.add("smooth");
-      optionsToggle(e);
-    });
+    if (!renderFontMessage.toggleBound) {
+      renderFontMessage.toggleBound = true;
+      document.querySelector("#lessOptionsToggle").addEventListener("click", function(e){
+        document.body.classList.add("smooth");
+        optionsToggle(e);
+      });
+    }
     var siteParent = "global";
     var pageParent = "site";
+    document.querySelector("[name='globalFont']").length = 1;
+    document.querySelector("[name='siteFont']").length = 2;
+    document.querySelector("[name='pageFont']").length = 3;
     for (font in library.fonts) {
       var globalChoice = document.createElement("option");
       globalChoice.value = library.fonts[font].name;
@@ -363,7 +417,9 @@ function forTheSite(message, sender, sendResponse) {
         document.querySelector("#messages").innerText = "Just updated to v" + currVersion;
       }
     });
-    document.querySelector("#browserAction").style.display = "";
+    if (document.querySelector("#browserAction")) {
+      document.querySelector("#browserAction").style.display = "";
+    }
     document.querySelector("#alt").innerText = "";
     console.log("[Front End] Data Object:", site);
     var error = document.createElement("h3");
@@ -375,7 +431,7 @@ function forTheSite(message, sender, sendResponse) {
     if (site.name == undefined) {
       error.innerText = "Refont can't modify this page.";
     }
-    else if (site.name.includes(".") != true && site.name != "localhost") {
+    else if (site.name.includes(".") != true && site.name != "localhost" && site.name != "127.0.0.1" && !/^localhost:/.test(site.name)) {
       error.innerText = "ReFont can only be used on pages with regular URLs.";
     }
     else if (site.name == "addons.mozilla.org") {
@@ -388,7 +444,9 @@ function forTheSite(message, sender, sendResponse) {
 
     document.querySelector("#reFontOverlay").style.display = "none";
     document.body.classList.add("alt");
-    document.querySelector("#browserAction").outerHTML = "";
+    if (document.querySelector("#browserAction")) {
+      document.querySelector("#browserAction").outerHTML = "";
+    }
     document.querySelector("#alt").appendChild(error);
   }
 }
@@ -400,6 +458,13 @@ function restore() {
   ]).then(function (e) {
     lists = e.lists;
     library = e.library;
+    document.dispatchEvent(new Event("refontReady"));
+    if (pendingFont) {
+      renderFontMessage(pendingFont);
+      pendingFont = null;
+    }
+  }, function () {
+    showPopupError("ReFont could not load its settings. Try reopening the toolbar button.");
   });
 
   document.querySelector("#content").addEventListener("change", preSave);
